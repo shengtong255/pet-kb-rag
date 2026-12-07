@@ -1,0 +1,81 @@
+{
+ "config": {
+  "backend": "bge",
+  "num_chunks": 42,
+  "num_docs": 8,
+  "top_k": 4,
+  "alpha": 0.7,
+  "chunk": "380 字 / 重叠 80"
+ },
+ "retrieval": {
+  "dense": {
+   "mode": "dense",
+   "hit@1": 0.85,
+   "hit@3": 0.9,
+   "support_rate": 0.778,
+   "avg_ms": 23.8
+  },
+  "hybrid": {
+   "mode": "hybrid",
+   "hit@1": 0.85,
+   "hit@3": 0.9,
+   "support_rate": 0.778,
+   "avg_ms": 37.4
+  },
+  "hybrid+rerank": {
+   "mode": "hybrid+rerank",
+   "hit@1": 0.85,
+   "hit@3": 0.9,
+   "support_rate": 0.778,
+   "avg_ms": 64.2
+  }
+ },
+ "refusal_sweep": [
+  {
+   "tau": 0.4,
+   "false_refuse": 0.0,
+   "oos_caught": 0.0
+  },
+  {
+   "tau": 0.45,
+   "false_refuse": 0.0,
+   "oos_caught": 0.333
+  },
+  {
+   "tau": 0.5,
+   "false_refuse": 0.0,
+   "oos_caught": 0.833
+  },
+  {
+   "tau": 0.55,
+   "false_refuse": 0.0,
+   "oos_caught": 0.833
+  },
+  {
+   "tau": 0.58,
+   "false_refuse": 0.0,
+   "oos_caught": 1.0
+  },
+  {
+   "tau": 0.6,
+   "false_refuse": 0.05,
+   "oos_caught": 1.0
+  },
+  {
+   "tau": 0.62,
+   "false_refuse": 0.1,
+   "oos_caught": 1.0
+  },
+  {
+   "tau": 0.65,
+   "false_refuse": 0.2,
+   "oos_caught": 1.0
+  }
+ ],
+ "refusal_best": {
+  "tau": 0.58,
+  "false_refuse": 0.0,
+  "oos_caught": 1.0
+ },
+ "elapsed_s": 36.3
+}
