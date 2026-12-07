@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# 模型权重（约 92MB，首次运行会自动下载）
+models/
+
+# 构建产物
+data/index/
+reports/*.png
+
+# 本地环境
+.env
+.venv/
+venv/
+.DS_Store
