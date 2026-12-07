@@ -1,0 +1,6 @@
+{"q": "你们公司有实体店吗？", "type": "out_of_scope"}
+{"q": "能开发票吗？", "type": "out_of_scope"}
+{"q": "可以寄到香港吗，运费多少？", "type": "out_of_scope"}
+{"q": "你们卖猫砂吗？", "type": "out_of_scope"}
+{"q": "衣服能定制印名字吗？", "type": "out_of_scope"}
+{"q": "双十一有活动吗？", "type": "out_of_scope"}
