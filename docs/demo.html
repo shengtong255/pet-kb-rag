@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宠物 AI 客服知识库 · 结果回放</title>
+<style>
+  :root{--ink:#1a1a1a;--acc:#1f4e79;--line:#dbe4ec;--grey:#5b6770;--bg:#f6f8fa;--ok:#1f7a4d;--warn:#a35a00}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:860px;margin:0 auto;padding:44px 22px 70px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:var(--grey);margin:0 0 26px;font-size:14px}
+  .note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:8px;padding:10px 14px;font-size:13.5px;color:#7a5a12;margin-bottom:26px}
+  h2{font-size:17px;margin:34px 0 12px;color:var(--acc);border-left:3px solid var(--acc);padding-left:10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+  .q{font-weight:700;margin-bottom:8px}
+  .q span{color:var(--acc);font-weight:400;font-size:13px;margin-right:8px}
+  .a{margin:0 0 10px}
+  .cite{color:var(--grey);font-size:13.5px;border-left:2px solid var(--line);padding-left:10px;margin:8px 0}
+  .trace{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#0f1b26;color:#cfe3f5;border-radius:8px;padding:12px 14px;overflow:auto;white-space:pre-wrap}
+  .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;margin-right:6px}
+  .b-ok{background:#e6f4ec;color:var(--ok)}
+  .b-warn{background:#fdf0e0;color:var(--warn)}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;margin:10px 0 4px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{background:#eef3f8;font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .foot{color:var(--grey);font-size:13px;margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+  code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>宠物 AI 客服知识库</h1>
+  <p class="sub">RAG 检索增强 + 重排 + 拒答 + 工具调用　|　结果回放（非实时服务）</p>
+  <div class="note">这是静态回放页：下面 4 组问答与数字均来自本地真实运行（bge 后端、42 块知识库）。完整工程见仓库代码，<code>streamlit run app.py</code> 可在本地复现。</div>
+
+  <h2>一、四组真实问答</h2>
+
+  <div class="card">
+    <div class="q"><span>Q1 尺码</span>我家狗 9 斤，穿什么码？</div>
+    <p class="a">按体重初筛建议 <b>M 码</b>（胸围 36–42 cm），体重只是初筛，最终按胸围定码。宠物服装按胸围、背长、建议体重三项标注，体重只是估算，<b>胸围和背长才是硬指标</b>。</p>
+    <div class="cite">来源：尺码表与选码规则 · 标准尺码表　|　工具：<code>get_size_chart(weight_jin=9.0)</code> → <code>search_kb</code></div>
+  </div>
+
+  <div class="card">
+    <div class="q"><span>Q2 订单</span>订单 20261206001 到哪了？</div>
+    <p class="a">订单 20261206001：<b>已发货</b>，中通，预计明天 18 点前。</p>
+    <div class="cite">工具：<code>get_order_status(order_id="20261206001")</code>　|　说明：结构化查询不走向量检索，结果直接回填</div>
+  </div>
+
+  <div class="card">
+    <div class="q"><span>Q3 售后</span>洗了掉色能退吗？</div>
+    <p class="a">多次洗涤仍严重掉色、沾染宠物毛发皮肤，属质量问题。深色首次洗涤单独手洗出现轻微浮色属正常。</p>
+    <div class="cite">来源：常见问题 FAQ · 掉色怎么办；退换货政策 · 质量问题　|　工具：<code>search_kb</code> + <code>escalate_human</code>（售后类需人工确认）</div>
+  </div>
+
+  <div class="card">
+    <div class="q"><span>Q4 域外</span>你们公司有实体店吗？</div>
+    <p class="a"><span class="badge b-warn">已拒答</span>资料里没有相关内容，建议转人工核实。</p>
+    <div class="cite">拒答守卫：最高原始余弦 <b>0.432</b> &lt; 阈值 <b>0.58</b>，不硬答</div>
+  </div>
+
+  <h2>二、链路逐层可查</h2>
+  <div class="trace">Q1 规划 → get_size_chart(weight_jin=9.0) → {code: M, girth_cm: "36-42"}
+         → search_kb("我家狗 9 斤，穿什么码？")
+         → top1 尺码表与选码规则·标准尺码表  余弦 0.71
+         → 未触发拒答 → 生成 + 标注出处 → 句级支持率 0.83
+
+Q4 规划 → search_kb("你们公司有实体店吗？")
+         → top1 物流与发货·运费  余弦 0.432
+         → 触发拒答 → 转人工（不生成）</div>
+
+  <h2>三、评测数字</h2>
+  <table>
+    <tr><th>配置</th><th>hit@1</th><th>hit@3</th><th>句级支持率</th><th>平均时延</th></tr>
+    <tr><td>纯向量</td><td class="num">0.85</td><td class="num">0.90</td><td class="num">0.778</td><td class="num">24 ms</td></tr>
+    <tr><td>向量 + BM25（α=0.7）</td><td class="num">0.85</td><td class="num">0.90</td><td class="num">0.778</td><td class="num">37 ms</td></tr>
+    <tr><td>混合 + 重排</td><td class="num">0.85</td><td class="num">0.90</td><td class="num">0.778</td><td class="num">64 ms</td></tr>
+  </table>
+  <p class="sub">20 条域内评测集 + 6 条域外问题；拒答阈值 τ=0.58 时域内误拒 0%、域外拦截 100%。</p>
+
+  <h2>四、已知不足（写在前面）</h2>
+  <div class="card">
+    <p class="a">① 重排在这份 42 块的库上<b>没有提升</b>，只多了 27 ms——候选池太小，粗排已经把答案放进前 4；<br>
+    ② 意图分类测试集只有 6 条，准确率不可作结论，只证明管线跑通；<br>
+    ③ 生成式指标（要点覆盖、幻觉率）需 LLM Key，脚本已备，未配 Key 时走抽取式兜底；<br>
+    ④ 工具层是规则规划器，schema 已对齐 MCP，换模型即可接管。</p>
+  </div>
+
+  <p class="foot">仓库：github.com/shengtong255/pet-kb-rag　|　数据：8 篇知识库 / 42 块 / 42 条标注 / 20+6 条评测<br>
+  本页仅用于展示真实运行结果，不含实时推理服务。</p>
+</div>
+</body>
+</html>
